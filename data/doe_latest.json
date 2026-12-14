@@ -1,0 +1,67 @@
+{
+  "start": "2026-12-08",
+  "end": "2026-12-14",
+  "url": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/NCR%20LF%20Price%20Monitoring%208-14%20December%202026.pdf?prefix=dev%2Fmedia",
+  "week_label": "December 8-14, 2026",
+  "monitored": "December 8-11, 2026",
+  "products": {
+    "RON 97": {
+      "label": "Gasoline RON 97",
+      "average": 77.13,
+      "low": 64.25,
+      "high": 87.5,
+      "common": 84.4,
+      "cities": 11
+    },
+    "RON 95": {
+      "label": "Gasoline RON 95 (premium)",
+      "average": 71.44,
+      "low": 60.6,
+      "high": 81.1,
+      "common": 71.26,
+      "cities": 12
+    },
+    "RON 91": {
+      "label": "Gasoline RON 91 (regular)",
+      "average": 68.44,
+      "low": 60.1,
+      "high": 76.5,
+      "common": 67.58,
+      "cities": 12
+    },
+    "DIESEL": {
+      "label": "Diesel",
+      "average": 83.24,
+      "low": 77.0,
+      "high": 87.2,
+      "common": 83.43,
+      "cities": 12
+    },
+    "DIESEL PLUS": {
+      "label": "Diesel Plus (premium)",
+      "average": 87.17,
+      "low": 80.5,
+      "high": 90.8,
+      "common": 87.52,
+      "cities": 11
+    },
+    "KEROSENE": {
+      "label": "Kerosene",
+      "average": 112.48,
+      "low": 100.4,
+      "high": 130.59,
+      "common": null,
+      "cities": 9
+    },
+    "RON 100": {
+      "label": "Gasoline RON 100",
+      "average": 78.45,
+      "low": 77.3,
+      "high": 80.4,
+      "common": null,
+      "cities": 9
+    }
+  },
+  "source": "https://doe.gov.ph/data-and-prices/liquid-fuels/retail-pump-prices/ncr-pump-prices",
+  "fetched": "2026-12-14T11:43:28+00:00"
+}

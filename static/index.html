@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bababa-ba</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23338ced%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e24d8b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2013v34%22/%3E%3Cpath%20d%3D%22M9%2036l11%2011%2011-11%22/%3E%3Cpath%20d%3D%22M38%2022a8.5%208.5%200%201%201%2011.5%208c-2.6%201.1-3.5%203-3.5%205.5V38%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2248%22%20r%3D%223.6%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f3f5f9; --ink-2: rgba(235,240,255,0.66); --ink-3: rgba(235,240,255,0.45);
+    --line: rgba(255,255,255,0.14); --line-soft: rgba(255,255,255,0.08);
+    --glass: linear-gradient(135deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04));
+    --glass-strong: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+    --hike: #dc3c3d; --hike-text: #ff7b7c; --rollback: #0aac23; --rollback-text: #5fdc62;
+    --accent: #338ced;
+  }
+  * { box-sizing: border-box; }
+  html { min-height: 100%; }
+  body {
+    margin: 0; color: var(--ink); min-height: 100vh;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1100px 760px at 8% -8%, rgba(51,140,237,0.42), transparent 62%),
+      radial-gradient(900px 680px at 100% 6%, rgba(226,77,139,0.32), transparent 60%),
+      radial-gradient(1000px 900px at 55% 112%, rgba(0,168,136,0.30), transparent 62%),
+      radial-gradient(700px 500px at 85% 70%, rgba(231,102,36,0.18), transparent 60%),
+      #070a12;
+    background-attachment: fixed;
+  }
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  header {
+    position: sticky; top: 12px; z-index: 5; margin: 12px auto 0; max-width: 1240px; width: calc(100% - 32px);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 18px; border-radius: 16px;
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .01em; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 28px; height: 28px; flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+  .muted { color: var(--ink-2); }
+  .spacer { flex: 1; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 16px 60px; }
+  button, input {
+    font: inherit; color: var(--ink); background: rgba(255,255,255,0.08);
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px;
+  }
+  input::placeholder { color: var(--ink-3); }
+  button { cursor: pointer; font-weight: 600; transition: background .15s, border-color .15s; }
+  button:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.28); }
+  button.primary { background: rgba(51,140,237,0.85); border-color: rgba(120,180,255,0.6); color: #fff; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--line-soft); }
+  .seg button { border: 0; background: none; color: var(--ink-2); padding: 5px 11px; border-radius: 9px; }
+  .seg button.on { background: rgba(255,255,255,0.16); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
+  .card { padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .07em; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .next { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 4px 14px; }
+  .next .title { font-size: 22px; font-weight: 700; }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.08); }
+  .pill.final { border-color: rgba(95,220,98,0.55); background: rgba(10,172,35,0.14); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 10px; }
+  .fc { padding: 18px 20px; position: relative; overflow: hidden; }
+  .fc::after { content: ""; position: absolute; inset: auto -40px -60px auto; width: 160px; height: 160px; border-radius: 50%;
+               background: var(--glow, rgba(255,255,255,0.08)); filter: blur(30px); pointer-events: none; }
+  .fc.hike { --glow: rgba(220,60,61,0.35); } .fc.rollback { --glow: rgba(10,172,35,0.30); }
+  .fc .fuel { font-size: 12px; color: var(--ink-2); font-weight: 700; letter-spacing: .06em; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 3px rgba(255,255,255,0.08); }
+  .fc .verdict { font-size: 14px; font-weight: 800; letter-spacing: .04em; margin-top: 12px; }
+  .fc.hike .verdict { color: var(--hike-text); } .fc.rollback .verdict { color: var(--rollback-text); }
+  .fc .amount { font-size: 40px; font-weight: 750; line-height: 1.1; margin: 2px 0 8px; }
+  .fc .amount small { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  .fc .detail { font-size: 12px; color: var(--ink-2); }
+  .fc .note { font-size: 11px; color: var(--ink-3); margin-top: 8px; }
+  .fc .local { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--ink-2); }
+  .fc .local b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .warn { color: #f5c46b; }
+  .subhead { margin: 22px 0 4px; font-size: 13px; font-weight: 700; }
+  a.src { color: var(--ink-2); }
+  .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+  .kv:last-child { border-bottom: 0; }
+  .kv .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up { color: var(--hike-text); } .down { color: var(--rollback-text); }
+  .basis { font-size: 12px; color: var(--ink-2); margin: 4px 4px 22px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+          color: var(--ink-2); background: rgba(255,255,255,0.05); border: 1px solid var(--line-soft); }
+  .chip.on { color: var(--ink); background: rgba(255,255,255,0.14); border-color: var(--line); }
+  .chip .dot { width: 8px; height: 8px; box-shadow: none; opacity: .4; } .chip.on .dot { opacity: 1; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin: 10px 0 6px; min-height: 18px; }
+  .legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .chart { height: 380px; } .chart.small { height: 240px; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line-soft); }
+  th { font-size: 11px; color: var(--ink-2); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  td.num, th.num { text-align: right; }
+  .group td { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; padding-top: 16px; border-bottom: 0; }
+  .sub { font-size: 11px; color: var(--ink-3); }
+  .scroll { max-height: 340px; overflow: auto; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+  .form label { font-size: 12px; color: var(--ink-2); } .form input { width: 100%; margin-top: 4px; }
+  .notice { padding: 12px 16px; margin-bottom: 16px; border-color: rgba(255,123,124,0.6); }
+  .fine { font-size: 12px; color: var(--ink-2); line-height: 1.65; }
+  .fine p { margin: 0 0 8px; }
+  .x { background: none; border: 0; color: var(--ink-3); padding: 0 6px; }
+  #toast { position: fixed; bottom: 22px; right: 22px; padding: 10px 16px; display: none; z-index: 10; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgba(22,26,38,0.92); }
+  }
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1 class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#338ced"/><stop offset="1" stop-color="#e24d8b"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13v34"/><path d="M9 36l11 11 11-11"/><path d="M38 22a8.5 8.5 0 1 1 11.5 8c-2.6 1.1-3.5 3-3.5 5.5V38"/></g><circle cx="46" cy="48" r="3.6" fill="#fff"/></svg>bababa-ba</h1>
+  <span class="muted" id="updated">Loading market prices…</span>
+  <span class="spacer"></span>
+  <button id="btn-refresh">Refresh</button>
+</header>
+
+<main>
+  <div id="error"></div>
+
+  <div class="next">
+    <span class="title" id="next-title">Next price adjustment</span>
+    <span class="pill" id="stage"></span>
+  </div>
+  <div class="grid" id="forecast"></div>
+  <p class="basis" id="basis"></p>
+
+  <!-- Local station prices -->
+  <div class="card glass" id="local-card">
+    <h2>Local pump prices</h2>
+    <div id="doe"></div>
+    <h3 class="subhead">Your own stations</h3>
+    <p class="fine">Optional: enter what stations near you charge. The app averages the newest price from each station, using only
+      prices from <span id="local-since">this price week</span> on (older ones were before the last Tuesday adjustment).
+      Then it adds the predicted change to estimate the price after the next adjustment.</p>
+    <div class="form" id="s-form">
+      <label>Station<input id="s-station" list="s-brands" placeholder="Petron" maxlength="60"></label>
+      <label>Area (optional)<input id="s-area" placeholder="Cubao, QC" maxlength="60"></label>
+      <label>Date seen<input id="s-date" type="date"></label>
+    </div>
+    <datalist id="s-brands"><option>Petron</option><option>Shell</option><option>Caltex</option><option>Phoenix</option>
+      <option>Seaoil</option><option>Cleanfuel</option><option>Unioil</option><option>Total</option><option>Jetti</option><option>PTT</option></datalist>
+    <div style="margin-top:16px"><table id="local-summary"></table></div>
+    <div class="scroll" style="margin-top:14px"><table id="local-entries"></table></div>
+  </div>
+
+  <!-- All products -->
+  <div class="card glass">
+    <h2>All petroleum prices</h2>
+    <div class="scroll" style="max-height:none"><table id="products"></table></div>
+  </div>
+
+  <!-- Daily chart -->
+  <div class="card glass">
+    <div class="row">
+      <h2 style="margin:0">World prices in pesos per liter</h2>
+      <span class="spacer"></span>
+      <div class="seg" id="range">
+        <button data-d="30">1M</button><button data-d="90" class="on">3M</button>
+        <button data-d="180">6M</button><button data-d="365">1Y</button><button data-d="730">2Y</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="legend" id="legend"></div>
+    <div id="chart" class="chart"></div>
+    <p class="fine" style="margin:10px 0 0">World product cost the pump price follows — not the pump price itself, which also includes
+      excise tax, VAT, freight and company margins. Crude is shown per liter too, for comparison.</p>
+  </div>
+
+  <!-- Weekly estimates -->
+  <div class="card glass">
+    <div class="row">
+      <h2 style="margin:0">Estimated weekly adjustments (₱/L)</h2>
+      <span class="spacer"></span>
+      <div class="seg" id="wk-fuel"></div>
+    </div>
+    <div class="legend"><span><b class="up">▲</b> price hike</span><span><b class="down">▼</b> rollback</span><span>dated on the Tuesday the change takes effect</span></div>
+    <div id="weekly" class="chart small"></div>
+    <div class="scroll" style="margin-top:12px"><table id="weekly-table"></table></div>
+  </div>
+
+  <!-- Actuals -->
+  <div class="card glass">
+    <h2>Check the predictions against real announcements</h2>
+    <p class="fine">When oil companies announce the real adjustment, enter it here. Use a minus sign for a rollback
+      (e.g. <b>-1.20</b>) and a plain number for a hike (e.g. <b>0.85</b>). Leave a box empty if you don't know it.</p>
+    <div class="form" id="a-form">
+      <label>Effective date (Tuesday)<input id="a-date" type="date"></label>
+    </div>
+    <p id="acc-summary" style="margin:14px 0 8px"></p>
+    <div class="scroll"><table id="acc-table"></table></div>
+  </div>
+
+  <div class="card glass fine">
+    <h2>How the prediction works</h2>
+    <p>Philippine pump prices change every Tuesday. The amount follows how regional fuel prices (Mean of Platts Singapore, MOPS)
+      moved from Monday to Friday of the week before, compared with the week before that — converted to pesos, plus 12% VAT.</p>
+    <p>MOPS data isn't free, so this app uses world benchmarks that move closely with it: <b>RBOB gasoline futures</b> for gasoline,
+      <b>NY Harbor ULSD futures</b> for diesel and kerosene, and the <b>USD/PHP</b> exchange rate. It averages each week, takes the
+      difference, and adds VAT. Mid-week, days not yet traded are assumed to stay at the latest price.</p>
+    <p>LPG isn't predicted: it changes monthly, based on Saudi Aramco's contract price, which isn't freely available.
+      The direction (hike or rollback) is usually right; the exact amount can differ from official announcements, mostly because
+      US diesel and gasoline don't always move by the same amount as Singapore's.</p>
+    <p><b>Self-correction:</b> each real announcement you enter is compared with the raw estimate for that week. The app fits how
+      big real changes tend to be relative to its estimates (from the last 12 weeks) and scales the prediction to match.
+      One week is a rough guide; several weeks make it steadier. Not financial advice.</p>
+  </div>
+</main>
+<div id="toast" class="glass"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const peso = (n, d = 2) => n == null || isNaN(n) ? "—" : "₱" + Math.abs(n).toLocaleString("en-PH", { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (n) => n == null ? "—" : (n > 0 ? "+" : n < 0 ? "−" : "") + peso(n);
+const pct = (n) => n == null ? "—" : `${n > 0 ? "▲" : n < 0 ? "▼" : ""} ${Math.abs(n).toFixed(1)}%`;
+const pcls = (n) => n > 0 ? "up" : n < 0 ? "down" : "";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dateLong = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const dateShort = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+
+// Fixed color per product (never re-assigned by position).
+const COLORS = { diesel: "#338ced", gasoline: "#e76624", kerosene: "#00a888", brent: "#d28e05", wti: "#e24d8b", natgas: "#9887ef" };
+const PUMP = ["gasoline", "diesel", "kerosene"];
+const PER_LITER = ["gasoline", "diesel", "kerosene", "brent", "wti"];
+const VERDICT = { hike: "▲ PRICE HIKE", rollback: "▼ ROLLBACK", no_change: "● LITTLE OR NO CHANGE" };
+let DATA = null, LABELS = {}, shown = new Set(["gasoline", "diesel", "brent"]), rangeDays = 90, wkFuel = "diesel";
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 4000); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+
+const CHART_OPTS = {
+  layout: { background: { type: "solid", color: "transparent" }, textColor: "rgba(235,240,255,0.66)", fontFamily: "system-ui, 'Segoe UI', sans-serif" },
+  grid: { vertLines: { color: "rgba(255,255,255,0.05)" }, horzLines: { color: "rgba(255,255,255,0.08)" } },
+  rightPriceScale: { borderColor: "rgba(255,255,255,0.18)" }, timeScale: { borderColor: "rgba(255,255,255,0.18)" },
+  localization: { priceFormatter: (p) => "₱" + p.toFixed(2) },
+  crosshair: { mode: 0 }, autoSize: true,
+};
+
+// ---------- daily chart
+const chart = LightweightCharts.createChart($("#chart"), CHART_OPTS);
+const lines = {};
+for (const k of PER_LITER) lines[k] = chart.addLineSeries({ color: COLORS[k], lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
+
+function renderChips() {
+  $("#chips").innerHTML = PER_LITER.map((k) =>
+    `<button class="chip ${shown.has(k) ? "on" : ""}" data-k="${k}"><span class="dot" style="background:${COLORS[k]}"></span>${esc(LABELS[k] || k)}</button>`).join("");
+  document.querySelectorAll("#chips .chip").forEach((c) => c.onclick = () => {
+    const k = c.dataset.k;
+    if (shown.has(k) && shown.size > 1) shown.delete(k); else shown.add(k);
+    renderChips(); applyShown(); legend();
+  });
+}
+function applyShown() { for (const k of PER_LITER) lines[k].applyOptions({ visible: shown.has(k) }); }
+function legend(point) {
+  const p = point || DATA?.daily[DATA.daily.length - 1];
+  if (!p) return;
+  $("#legend").innerHTML = `<span>${dateShort(p.date)}</span>` +
+    PER_LITER.filter((k) => shown.has(k)).map((k) =>
+      `<span><span class="dot" style="background:${COLORS[k]};width:8px;height:8px;box-shadow:none"></span> ${esc(LABELS[k])} <b>${peso(p.php[k])}/L</b></span>`).join("") +
+    `<span>USD/PHP <b>${p.usdphp.toFixed(2)}</b></span>`;
+}
+chart.subscribeCrosshairMove((e) => {
+  if (!e.time || !DATA) return legend();
+  legend(DATA.daily.find((d) => d.date === e.time));
+});
+function setRange() {
+  if (!DATA?.daily.length) return;
+  const lastIso = DATA.daily[DATA.daily.length - 1].date;
+  const from = new Date(lastIso + "T00:00:00"); from.setDate(from.getDate() - rangeDays);
+  chart.timeScale().setVisibleRange({ from: from.toISOString().slice(0, 10), to: lastIso });
+}
+document.querySelectorAll("#range button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#range button").forEach((x) => x.classList.toggle("on", x === b));
+  rangeDays = +b.dataset.d; setRange();
+});
+
+// ---------- weekly chart
+const weekly = LightweightCharts.createChart($("#weekly"), { ...CHART_OPTS, localization: { priceFormatter: (p) => (p > 0 ? "+" : "") + p.toFixed(2) } });
+const bars = weekly.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false, base: 0 });
+function renderWeekly() {
+  if (!DATA) return;
+  $("#wk-fuel").innerHTML = PUMP.map((k) => `<button data-f="${k}" class="${k === wkFuel ? "on" : ""}">${esc(LABELS[k])}</button>`).join("");
+  document.querySelectorAll("#wk-fuel button").forEach((b) => b.onclick = () => { wkFuel = b.dataset.f; renderWeekly(); });
+  const rows = DATA.history.slice(-52);
+  bars.setData(rows.filter((h) => h[wkFuel] != null).map((h) => ({ time: h.effective, value: h[wkFuel], color: h[wkFuel] >= 0 ? "#dc3c3d" : "#0aac23" })));
+  weekly.timeScale().fitContent();
+  const cell = (v) => v == null ? "<td class='num muted'>—</td>" :
+    `<td class="num ${v >= 0.1 ? "up" : v <= -0.1 ? "down" : ""}">${v >= 0.1 ? "▲" : v <= -0.1 ? "▼" : "●"} ${signed(v)}</td>`;
+  $("#weekly-table").innerHTML = `<tr><th>Effective</th><th>Based on week of</th>${PUMP.map((k) => `<th class="num">${esc(LABELS[k])} (est.)</th>`).join("")}</tr>` +
+    rows.slice().reverse().slice(0, 16).map((h) =>
+      `<tr><td>${dateShort(h.effective)}</td><td class="muted">${dateShort(h.basis_week)}</td>${PUMP.map((k) => cell(h[k])).join("")}</tr>`).join("");
+}
+
+// ---------- forecast
+function renderForecast() {
+  const f = DATA.forecast;
+  $("#next-title").textContent = `Next price adjustment: ${dateLong(f.effective)}`;
+  $("#stage").textContent = f.stage_label.replace(" - ", " — ");
+  $("#stage").className = "pill " + f.stage;
+  const cards = PUMP.filter((k) => f.fuels[k]).map((k) => {
+    const x = f.fuels[k], adj = x.adjusted != null;
+    const dir = adj ? x.adjusted_direction : x.direction, amt = adj ? x.adjusted : x.rounded;
+    return `<div class="fc glass ${dir}">
+      <div class="fuel"><span class="dot" style="background:${COLORS[k]}"></span>${esc(x.label.toUpperCase())}</div>
+      <div class="verdict">${VERDICT[dir]}</div>
+      <div class="amount">${dir === "no_change" ? "≈ ₱0" : peso(amt)} <small>per liter</small></div>
+      ${adj ? `<div class="detail">Corrected from the raw estimate of <b>${signed(x.rounded)}</b>: real announcements have been
+        about ${Math.round(x.factor * 100)}% of the estimate (${x.factor_weeks} week${x.factor_weeks > 1 ? "s" : ""}).</div>`
+        : `<div class="detail">Basis week ${peso(x.this_week_avg)}/L vs ${peso(x.last_week_avg)}/L the week before, incl. 12% VAT.</div>
+        <div class="note">Raw estimate. Enter real announcements below and it will correct itself.</div>`}
+      ${x.note ? `<div class="note">ⓘ Uses the diesel benchmark — no free kerosene price exists.</div>` : ""}
+      ${localLine(k)}
+    </div>`;
+  });
+  const prod = Object.fromEntries(DATA.products.map((p) => [p.name, p]));
+  const last = DATA.daily[DATA.daily.length - 1], weekAgo = DATA.daily[Math.max(0, DATA.daily.length - 6)];
+  const fxChg = last.usdphp - weekAgo.usdphp;
+  cards.push(`<div class="fc glass">
+      <div class="fuel">MARKET DRIVERS</div>
+      <div style="margin-top:8px">
+        ${["brent", "wti"].filter((k) => prod[k]).map((k) => `<div class="kv"><span class="muted">${esc(prod[k].label)}</span>
+          <span><span class="v">$${prod[k].usd.toFixed(2)}</span> <span class="sub ${pcls(prod[k].week_pct)}">${pct(prod[k].week_pct)}</span></span></div>`).join("")}
+        <div class="kv"><span class="muted">US dollar</span>
+          <span><span class="v">₱${last.usdphp.toFixed(2)}</span> <span class="sub ${fxChg > 0 ? "up" : "down"}">${fxChg > 0 ? "weaker ₱" : "stronger ₱"}</span></span></div>
+      </div>
+      <div class="note">Week-over-week change. A weaker peso pushes pump prices up.</div>
+    </div>`);
+  $("#forecast").innerHTML = cards.join("");
+  $("#basis").textContent = `Compares ${dateShort(f.basis_week[0])}–${dateShort(f.basis_week[1])} (${f.days_known} of 5 trading days in) ` +
+    `with ${dateShort(f.compared_to[0])}–${dateShort(f.compared_to[1])}.` +
+    (f.stage === "final" ? "" : " Days not yet traded are assumed to stay at the latest price.");
+}
+
+// ---------- local station prices
+function localLine(k) {
+  const d = DATA.doe?.fuels?.[k], l = DATA.local?.fuels[k];
+  let out = "";
+  if (d) out += `<div class="local">Metro Manila average <b>${peso(d.average)}</b>/L
+      ${d.next_estimate != null ? ` → about <b>${peso(d.next_estimate)}</b> after Tuesday` : ""}
+      <div class="sub">DOE survey, ${esc(DATA.doe.week_label || "")}${d.steps.length ? ` · now about ${peso(d.current)} after later adjustments` : ""}</div></div>`;
+  if (l) out += `<div class="local">Your stations <b>${peso(l.average)}</b>/L
+      ${l.next_estimate != null ? ` → about <b>${peso(l.next_estimate)}</b>` : ""}
+      <div class="sub">${l.stations} station${l.stations > 1 ? "s" : ""}${l.stale ? ` · <span class="warn">from before the last adjustment</span>` : ""}</div></div>`;
+  return out || `<div class="local">No local prices available.</div>`;
+}
+function renderDoe() {
+  const d = DATA.doe;
+  if (!d || d.error) { $("#doe").innerHTML = `<p class="fine warn">${esc(d?.error || "DOE prices unavailable.")}</p>`; return; }
+  const byProduct = Object.fromEntries(Object.entries(d.fuels).map(([k, v]) => [v.product, k]));
+  const ORDER = ["RON 91", "RON 95", "RON 97", "RON 100", "DIESEL", "DIESEL PLUS", "KEROSENE"];
+  const rows = ORDER.filter((n) => d.products[n]).map((n) => {
+    const p = d.products[n], k = byProduct[n], f = k ? d.fuels[k] : null;
+    return `<tr><td>${k ? `<span class="dot" style="background:${COLORS[k]};width:8px;height:8px;box-shadow:none"></span>&nbsp; ` : `<span style="display:inline-block;width:14px"></span>`}<b>${esc(p.label)}</b></td>
+      <td class="num"><b>${peso(p.average)}</b></td>
+      <td class="num muted">${peso(p.low)} – ${peso(p.high)}</td>
+      <td class="num">${p.common != null ? peso(p.common) : "—"}</td>
+      <td class="num">${f && f.next_estimate != null ? `<b>${peso(f.next_estimate)}</b>` : `<span class="muted">—</span>`}</td></tr>`;
+  });
+  $("#doe").innerHTML = `<p class="fine">Metro Manila average from the Department of Energy's weekly survey of stations in ${Math.max(...Object.values(d.products).map((p) => p.cities))} cities
+      (Petron, Shell, Caltex, Phoenix, Unioil, Seaoil, PTT, Total, Flying V and independents) —
+      <b>week of ${esc(d.week_label || d.start)}</b>${d.monitored ? `, checked ${esc(d.monitored)}` : ""}.
+      Average = mean of every brand's low and high price in every city.
+      <a class="src" href="${esc(d.url)}" target="_blank" rel="noopener">DOE report (PDF)</a>
+      ${d.offline ? `<br><span class="warn">DOE site unreachable — showing the last saved report.</span>` : ""}</p>
+    <table><tr><th>Product</th><th class="num">Average</th><th class="num">Range</th><th class="num">Most common</th><th class="num">After ${dateShort(DATA.forecast.effective)}</th></tr>${rows.join("")}</table>
+    <p class="sub" style="margin-top:8px">"After" = average${Object.values(d.fuels).some((f) => f.steps.length) ? " + adjustments since the survey" : ""} + the predicted change. Only regular gasoline (RON 91), diesel and kerosene are predicted.</p>`;
+}
+function renderLocalForm() {
+  if ($("#s-diesel")) return;
+  $("#s-form").insertAdjacentHTML("beforeend", PUMP.map((k) =>
+    `<label>${esc(LABELS[k])} ₱/L<input id="s-${k}" type="number" step="0.01" min="20" max="200" placeholder="${k === "gasoline" ? "62.50" : "58.20"}"></label>`).join("") +
+    `<button class="primary" id="btn-station">Save</button>`);
+  $("#btn-station").onclick = async () => {
+    const body = { station: $("#s-station").value, area: $("#s-area").value, date: $("#s-date").value };
+    PUMP.forEach((k) => body[k] = $(`#s-${k}`).value);
+    try {
+      await api("/api/stations", { method: "POST", body: JSON.stringify(body) });
+      PUMP.forEach((k) => $(`#s-${k}`).value = "");
+      $("#s-station").value = ""; $("#s-area").value = "";
+      toast("Saved."); load();
+    } catch (e) { toast(e.message); }
+  };
+}
+function renderLocal() {
+  const L = DATA.local, f = DATA.forecast.fuels;
+  $("#local-since").textContent = `Tuesday ${dateShort(L.since)}`;
+  const rows = PUMP.filter((k) => L.fuels[k]).map((k) => {
+    const l = L.fuels[k], x = f[k];
+    return `<tr><td><span class="dot" style="background:${COLORS[k]};width:8px;height:8px;box-shadow:none"></span>&nbsp; <b>${esc(LABELS[k])}</b></td>
+      <td class="num"><b>${peso(l.average)}</b></td>
+      <td class="num muted">${peso(l.low)} – ${peso(l.high)}</td>
+      <td class="num">${l.stations}${l.stale ? ` <span class="sub warn">old</span>` : ""}</td>
+      <td class="num ${(x?.adjusted_direction ?? x?.direction) === "hike" ? "up" : (x?.adjusted_direction ?? x?.direction) === "rollback" ? "down" : ""}">${x ? signed(x.adjusted ?? x.rounded) : "—"}</td>
+      <td class="num"><b>${l.next_estimate != null ? peso(l.next_estimate) : "—"}</b></td></tr>`;
+  });
+  $("#local-summary").innerHTML = rows.length
+    ? `<tr><th>Fuel</th><th class="num">Local average</th><th class="num">Range</th><th class="num">Stations</th><th class="num">Predicted change</th><th class="num">After ${dateShort(DATA.forecast.effective)}</th></tr>` + rows.join("")
+    : `<tr><td class="muted">No station prices yet. Add the first one above.</td></tr>`;
+  $("#local-entries").innerHTML = DATA.stations.length
+    ? `<tr><th>Seen</th><th>Station</th>${PUMP.map((k) => `<th class="num">${esc(LABELS[k])}</th>`).join("")}<th></th></tr>` +
+      DATA.stations.map((e) => `<tr class="${e.date < L.since ? "muted" : ""}"><td>${dateShort(e.date)}</td>
+        <td>${esc(e.station)}${e.area ? `<div class="sub">${esc(e.area)}</div>` : ""}</td>
+        ${PUMP.map((k) => `<td class="num">${e[k] == null ? "—" : peso(e[k])}</td>`).join("")}
+        <td><button class="x" title="Delete" data-sdel="${esc(e.id)}">✕</button></td></tr>`).join("")
+    : "";
+  document.querySelectorAll("[data-sdel]").forEach((b) => b.onclick = async () => {
+    await api(`/api/stations/${encodeURIComponent(b.dataset.sdel)}`, { method: "DELETE" }); load();
+  });
+}
+
+// ---------- product table
+function renderProducts() {
+  const f = DATA.forecast.fuels;
+  const unitUsd = (p) => `$${p.usd.toLocaleString(undefined, { maximumFractionDigits: p.usd < 10 ? 3 : 2 })}<span class="sub"> /${p.usd_unit}</span>`;
+  const next = (p) => {
+    const x = f[p.name];
+    if (!x) return `<span class="muted">—</span>`;
+    const dir = x.adjusted != null ? x.adjusted_direction : x.direction, amt = x.adjusted ?? x.rounded;
+    const cls = dir === "hike" ? "up" : dir === "rollback" ? "down" : "";
+    return `<span class="${cls}">${VERDICT[dir].split(" ")[0]} ${dir === "no_change" ? "≈ ₱0" : signed(amt)}</span>`;
+  };
+  const row = (p) => `<tr>
+      <td><span class="dot" style="background:${COLORS[p.name] || "#888"};width:8px;height:8px;box-shadow:none"></span>&nbsp; <b>${esc(p.label)}</b>
+        <div class="sub">${esc(p.benchmark)}</div></td>
+      <td class="num">${unitUsd(p)}</td>
+      <td class="num">${peso(p.php)}<span class="sub"> /${p.php_unit}</span></td>
+      <td class="num ${pcls(p.week_pct)}">${pct(p.week_pct)}</td>
+      <td class="num ${pcls(p.month_pct)}">${pct(p.month_pct)}</td>
+      <td class="num">${next(p)}</td>
+      <td class="num">${(() => { const v = DATA.doe?.fuels?.[p.name]?.average ?? DATA.local.fuels[p.name]?.average;
+        return v != null ? `<b>${peso(v)}</b>` : `<span class="muted">—</span>`; })()}</td></tr>`;
+  const pump = DATA.products.filter((p) => p.kind === "pump"), market = DATA.products.filter((p) => p.kind === "market");
+  $("#products").innerHTML =
+    `<tr><th>Product</th><th class="num">World price</th><th class="num">In pesos</th><th class="num">1 week</th><th class="num">1 month</th><th class="num">Next Tuesday</th><th class="num">Metro Manila pump avg</th></tr>` +
+    `<tr class="group"><td colspan="7">Pump fuels</td></tr>` + pump.map(row).join("") +
+    `<tr><td><span class="dot" style="background:#777;width:8px;height:8px;box-shadow:none"></span>&nbsp; <b>LPG</b><div class="sub">Saudi Aramco contract price</div></td>
+      <td colspan="6" class="muted">Not tracked — LPG changes monthly (usually the 1st), and its benchmark isn't freely available.</td></tr>` +
+    `<tr class="group"><td colspan="7">Crude oil &amp; gas</td></tr>` + market.map(row).join("");
+}
+
+// ---------- accuracy
+function renderActualsForm() {
+  if ($("#a-diesel")) return;
+  $("#a-form").insertAdjacentHTML("beforeend", PUMP.map((k) =>
+    `<label>${esc(LABELS[k])} ₱/L<input id="a-${k}" type="number" step="0.05" placeholder="${k === "gasoline" ? "0.85" : "-1.20"}"></label>`).join("") +
+    `<button class="primary" id="btn-add">Save</button>`);
+  $("#btn-add").onclick = async () => {
+    const body = { effective: $("#a-date").value };
+    PUMP.forEach((k) => body[k] = $(`#a-${k}`).value);
+    try {
+      await api("/api/actuals", { method: "POST", body: JSON.stringify(body) });
+      PUMP.forEach((k) => $(`#a-${k}`).value = "");
+      toast("Saved."); load();
+    } catch (e) { toast(e.message); }
+  };
+}
+function renderAccuracy() {
+  const a = DATA.accuracy;
+  $("#acc-summary").innerHTML = a.compared
+    ? `Got the direction right <b>${a.direction_accuracy}%</b> of the time · average difference <b>${peso(a.avg_error)}/L</b> (${a.compared} comparisons)`
+    : `<span class="muted">No real announcements recorded yet.</span>`;
+  const cell = (c) => {
+    if (!c || c.actual == null) return "<td class='num muted'>—</td>";
+    const ok = c.direction_ok == null ? "" : c.direction_ok ? " ✓" : " ✗";
+    return `<td class="num">${signed(c.actual)} <span class="sub">est. ${c.estimate == null ? "n/a" : signed(c.estimate) + ok}</span></td>`;
+  };
+  $("#acc-table").innerHTML = a.rows.length
+    ? `<tr><th>Effective</th>${PUMP.map((k) => `<th class="num">${esc(LABELS[k])}: actual (estimate)</th>`).join("")}<th></th></tr>` +
+      a.rows.map((r) => `<tr><td>${dateShort(r.effective)}</td>${PUMP.map((k) => cell(r[k])).join("")}
+        <td><button class="x" title="Delete" data-del="${esc(r.effective)}">✕</button></td></tr>`).join("")
+    : "";
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+    await api(`/api/actuals/${b.dataset.del}`, { method: "DELETE" }); load();
+  });
+}
+
+// ---------- load
+async function load() {
+  try {
+    DATA = await api("/api/data");
+    $("#error").innerHTML = "";
+  } catch (e) {
+    $("#error").innerHTML = `<div class="notice glass">${esc(e.message)}</div>`;
+    $("#updated").textContent = "Couldn't load prices";
+    return;
+  }
+  LABELS = Object.fromEntries(DATA.products.map((p) => [p.name, p.label]));
+  $("#updated").textContent = `Market data through ${dateShort(DATA.latest_date)} · today ${dateShort(DATA.today)} (Manila)`;
+  for (const k of PER_LITER) lines[k].setData(DATA.daily.filter((d) => d.php[k] != null).map((d) => ({ time: d.date, value: d.php[k] })));
+  renderChips(); applyShown(); setRange(); legend();
+  renderForecast(); renderProducts(); renderDoe(); renderLocalForm(); renderLocal(); renderWeekly(); renderActualsForm(); renderAccuracy();
+  if (!$("#a-date").value) $("#a-date").value = DATA.forecast.effective;
+  if (!$("#s-date").value) $("#s-date").value = DATA.today;
+}
+$("#btn-refresh").onclick = load;
+load();
+setInterval(load, 15 * 60 * 1000);
+</script>
+</body>
+</html>
